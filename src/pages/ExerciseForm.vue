@@ -1,12 +1,13 @@
 <template>
-  <div class="mx-auto">
-    <div class="page-header centered">
-      <h1 class="title">
-        {{ isEditing ? 'Edit Exercise' : 'Add New Exercise' }}
-      </h1>
-    </div>
+  <MainLayout>
+    <div class="mx-auto">
+      <div class="page-header">
+        <h1 class="title">
+          {{ isEditing ? 'Edit Exercise' : 'Add New Exercise' }}
+        </h1>
+      </div>
 
-    <form
+      <form
       @submit.prevent="handleSubmit"
       class="form-container"
     >
@@ -44,9 +45,9 @@
           <option value="medium">Medium</option>
           <option value="hard">Hard</option>
         </select>
-        
+
       </div>
-      
+
       <div class="form-group">
         <label class="form-label">Doctor/Owner ID <span class="required">*</span></label>
         <input
@@ -75,16 +76,16 @@
       </div>
     </form>
   </div>
-  
+  </MainLayout>
+
 </template>
 
 <script setup lang="ts">
 import { ref, computed, onMounted } from 'vue'
 import { useRouter, useRoute } from 'vue-router'
-import { useAppData } from '../composables/useAppData' 
-import type { Exercise } from '../types' 
-
-
+import { useAppData } from '../composables/useAppData'
+import MainLayout from '../layouts/MainLayout.vue'
+import type { Exercise } from '../types'
 
 const router = useRouter()
 const route = useRoute()
@@ -93,15 +94,15 @@ const { getExercise, addExercise, updateExercise, getDoctor } = useAppData()
 const isEditing = computed(() => !!route.params.id)
 
 interface ExerciseFormData extends Exercise {
-    jsonData: { difficulty: string }; 
+    jsonData: { difficulty: string };
 }
 
 const initialFormState: ExerciseFormData = {
     id: '',
-    doctorId: getDoctor()?.id || '', 
+    doctorId: getDoctor()?.id || '',
     name: '',
     description: '',
-    jsonData: { difficulty: '' }, 
+    jsonData: { difficulty: '' },
 }
 
 const formData = ref<Exercise>(initialFormState)
@@ -110,7 +111,7 @@ const formDifficulty = computed({
     get: () => (formData.value.jsonData as any)?.difficulty || '',
     set: (value: string) => {
         if (!formData.value.jsonData) {
-            formData.value.jsonData = {} as any; 
+            formData.value.jsonData = {} as any;
         }
         (formData.value.jsonData as any).difficulty = value;
     }
@@ -120,8 +121,8 @@ onMounted(() => {
   if (isEditing.value && route.params.id) {
     const exercise = getExercise(route.params.id as string)
     if (exercise) {
-      formData.value = { 
-          ...exercise, 
+      formData.value = {
+          ...exercise,
           jsonData: exercise.jsonData || { difficulty: '' } as any
       }
     }
@@ -159,49 +160,49 @@ const handleSubmit = async () => {
 .mx-auto {
   max-width: 560px;
   margin: 0 auto;
-  padding: 32px 16px;
+  padding: 20px 12px;
 }
 @media (min-width: 768px) {
   .mx-auto {
-    padding: 32px 24px;
+    padding: 24px 18px;
   }
 }
 @media (min-width: 1024px) {
   .mx-auto {
-    padding: 32px 32px;
+    padding: 24px 20px;
   }
 }
 
 .page-header {
-  margin-bottom: 32px;
-  display: block; 
-  text-align: center; 
+  margin-bottom: 20px;
+  display: block;
+  text-align: center;
 }
 
 .title {
   font-size: 1.875rem;
   font-weight: 700;
-  color: #0f172a; 
+  color: #0f172a;
   margin: 0;
 }
 
 .title {
   font-size: 1.875rem;
   font-weight: 700;
-  color: #0f172a; 
+  color: #0f172a;
   margin: 0;
-  
+
 }
 
 /* Form */
 .form-container {
   display: flex;
   flex-direction: column;
-  gap: 24px;
+  gap: 16px;
   border-radius: 0.5rem;
   border: 1px solid #eef2f6;
-  background: #fff; /* Fondo del formulario CLARO */
-  padding: 24px;
+  background: #fff;
+  padding: 18px;
   box-shadow: 0 1px 2px rgba(2, 6, 23, 0.04);
 }
 
@@ -222,7 +223,8 @@ const handleSubmit = async () => {
   font-size: 0.875rem;
   font-weight: 500;
   color: #333; /* Texto del label oscuro */
-  margin-bottom: 8px;
+  margin-bottom: 6px;
+  padding-left: 12px;
 }
 
 /* Inputs y Textarea: Fondo y color de texto explícitos para evitar el tema oscuro del navegador */
@@ -256,7 +258,7 @@ const handleSubmit = async () => {
 .form-actions {
   display: flex;
   gap: 12px;
-  padding-top: 16px;
+  padding-top: 12px;
   border-top: 1px solid #eef2f6;
 }
 

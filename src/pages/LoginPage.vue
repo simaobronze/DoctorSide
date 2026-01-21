@@ -13,12 +13,12 @@
 
           <form @submit.prevent="handleLogin">
             <div style="margin-bottom:0.75rem">
-              <label class="muted-text" style="display:block; margin-bottom:0.25rem">Email</label>
+              <label class="muted-text input-label">Email</label>
               <input v-model="email" type="email" required class="input-field" placeholder="Enter your email" />
             </div>
 
             <div style="margin-bottom:0.75rem">
-              <label class="muted-text" style="display:block; margin-bottom:0.25rem">Password</label>
+              <label class="muted-text input-label">Password</label>
               <input v-model="password" type="password" required class="input-field" placeholder="Enter your password" />
             </div>
 
@@ -40,10 +40,10 @@
         <template v-if="showForgotPassword">
           <form @submit.prevent="handleSendResetLink">
             <h2 class="title-xl" style="font-size:1.125rem; margin-bottom:0.5rem">Reset Password</h2>
-            <p class="muted-text" style="margin-bottom:0.75rem">Enter your email address and we'll send you a link to reset your password.</p>
+            <p style="margin-bottom:1.5rem">Enter your email address and we'll send you a link to reset your password.</p>
 
             <div style="margin-bottom:0.75rem">
-              <label class="muted-text" style="display:block; margin-bottom:0.25rem">Email Address</label>
+              <label class="muted-text input-label">Email Address</label>
               <input v-model="resetEmail" type="email" required class="input-field" placeholder="Enter your email" />
             </div>
 
@@ -79,7 +79,7 @@
         </template>
 
         <div style="margin-top:1rem; text-align:center">
-          <p class="muted-text" style="font-size:0.75rem; margin:0">Multi-Doctor Management System • Version 1.0</p>
+          <p class="muted-text" style="font-size:0.75rem; margin:0">TeleRehabCP</p>
         </div>
       </div>
     </div>
@@ -169,3 +169,76 @@ const handleSendResetLink = async () => {
   }
 }
 </script>
+
+<style scoped>
+.auth-page {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1rem;
+}
+
+.auth-inner {
+  width: 100%;
+  max-width: 420px;
+  margin: 0 auto;
+}
+
+.logo-block {
+  text-align: center;
+  margin-bottom: 2rem;
+}
+
+.title-xl {
+  font-size: 2.25rem;
+  font-weight: 700;
+  margin-bottom: 0.5rem;
+}
+
+.muted-panel {
+  background: #f8fafc;
+  border-radius: 8px;
+  padding: 0.75rem;
+}
+
+.link-back {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  color: var(--primary-600);
+  cursor: pointer;
+  border: 0;
+  background: transparent;
+  font-weight: 500;
+}
+
+.link-back:hover {
+  color: var(--primary-700);
+}
+
+.center-note {
+  text-align: center;
+  margin-top: 0.75rem;
+}
+
+.font-mono {
+  font-family: 'Courier New', Courier, monospace;
+}
+
+.btn-primary {
+  box-shadow: none !important;
+}
+
+.btn-primary:hover,
+.btn-primary:focus,
+.btn-primary:active {
+  box-shadow: none !important;
+}
+
+.input-label {
+  display: block;
+  margin-bottom: 0.25rem;
+  padding-left: 0.75rem;
+}
+</style>

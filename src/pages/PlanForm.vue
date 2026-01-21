@@ -1,12 +1,13 @@
 <template>
-  <div class="mx-auto">
-    <div class="page-header"> 
-      <h1 class="title">
-        {{ isEditing ? 'Edit Plan' : 'Add New Plan' }}
-      </h1>
-    </div>
+  <MainLayout>
+    <div class="mx-auto">
+      <div class="page-header">
+        <h1 class="title">
+          {{ isEditing ? 'Edit Plan' : 'Add New Plan' }}
+        </h1>
+      </div>
 
-    <form
+      <form
       @submit.prevent="handleSubmit"
       class="form-container large-gap"
     >
@@ -67,7 +68,7 @@
           placeholder="Optional image link for the plan"
         />
       </div>
-      
+
       <div class="divider"></div>
 
       <h2 class="section-title">Assign Patient</h2>
@@ -80,9 +81,9 @@
           class="form-input"
         >
           <option value="" disabled>Select a Patient</option>
-          <option 
-            v-for="patient in availablePatients" 
-            :key="patient.id" 
+          <option
+            v-for="patient in availablePatients"
+            :key="patient.id"
             :value="patient.id"
           >
             {{ patient.name }} (ID: {{ patient.snsId }})
@@ -98,9 +99,9 @@
       <h2 class="section-title">Assigned Exercises ({{ formData.exercises.length }})</h2>
 
       <div class="exercises-list stack">
-        <div 
-          v-for="(planExercise, index) in formData.exercises" 
-          :key="index" 
+        <div
+          v-for="(planExercise, index) in formData.exercises"
+          :key="index"
           class="exercise-item card"
         >
           <button type="button" @click="removeExercise(index)" class="btn-remove-icon" aria-label="Remove exercise">
@@ -119,16 +120,16 @@
               class="form-input"
             >
               <option value="" disabled>Select an Exercise</option>
-              <option 
-                v-for="exercise in availableExercises" 
-                :key="exercise.id" 
+              <option
+                v-for="exercise in availableExercises"
+                :key="exercise.id"
                 :value="exercise.id"
               >
                 {{ exercise.name }} ({{ (exercise.jsonData as any)?.difficulty || 'N/A' }})
               </option>
             </select>
           </div>
-          
+
           <div class="row-group">
             <div class="form-group">
               <label class="form-label">Sets <span class="required">*</span></label>
@@ -145,7 +146,7 @@
           </div>
         </div>
       </div>
-      
+
       <button type="button" @click="addExerciseSlot" class="btn btn-add">
         + Add Exercise Slot
       </button>
@@ -169,13 +170,15 @@
       </div>
     </form>
   </div>
+  </MainLayout>
 </template>
 
 <script setup lang="ts">
 import { ref, computed, onMounted } from 'vue'
 import { useRouter, useRoute } from 'vue-router'
-import { useAppData } from '../composables/useAppData' 
-import type { Plan, PlanExercise } from '../types' 
+import { useAppData } from '../composables/useAppData'
+import MainLayout from '../layouts/MainLayout.vue'
+import type { Plan, PlanExercise } from '../types'
 
 const router = useRouter()
 const route = useRoute()
@@ -183,14 +186,11 @@ const { getPlan, addPlan, updatePlan, getPatients, getExercises, getDoctor } = u
 
 const isEditing = computed(() => !!route.params.id)
 
-// Type of the data used in the form (omitting server-generated/internal fields)
 type EditablePlan = Omit<Plan, 'id' | 'createdAt' | 'updatedAt' | 'doctor' | 'patient' | 'score' | 'rating'>
 
-// Data from composable
 const availablePatients = getPatients()
 const availableExercises = getExercises()
 
-// --- Plan Data Structure ---
 const emptyPlanExercise: PlanExercise = {
     exerciseId: '',
     sets: 3,
@@ -204,14 +204,12 @@ const initialFormState: EditablePlan = {
     title: '',
     description: '',
     difficulty: '' as any,
-    exercises: [Object.assign({}, emptyPlanExercise)], 
+    exercises: [Object.assign({}, emptyPlanExercise)],
     videoUrl: '',
     imageUrl: '',
 }
 
 const formData = ref<EditablePlan>(initialFormState)
-
-// --- Dynamic Exercise Slot Management ---
 
 const addExerciseSlot = () => {
     (formData.value.exercises as PlanExercise[]).push(Object.assign({}, emptyPlanExercise))
@@ -221,28 +219,21 @@ const removeExercise = (index: number) => {
     (formData.value.exercises as PlanExercise[]).splice(index, 1)
 }
 
-
-// --- Component Lifecycle & Data Loading ---
-
 onMounted(() => {
   if (isEditing.value && route.params.id) {
     const plan = getPlan(route.params.id as string)
     if (plan) {
-      // Deconstruct the plan, omitting server/internal fields
       const { id, createdAt, updatedAt, doctor, patient, score, rating, ...editableData } = plan
-      formData.value = editableData as EditablePlan 
+      formData.value = editableData as EditablePlan
     }
   } else if (!formData.value.doctorId) {
     formData.value.doctorId = getDoctor()?.id || '0'
   }
 })
 
-// --- Form Submission (Corrected) ---
-
 const handleSubmit = async () => {
   const data = formData.value as EditablePlan
 
-  // Simple Validation
   if (!data.title || !data.description || !data.difficulty || !data.patientId || data.exercises.length === 0) {
       alert("Please fill in all required plan details and assign at least one exercise.")
       return
@@ -252,27 +243,22 @@ const handleSubmit = async () => {
       return
   }
 
-  // Define the structure for submission, including required default values
   const submissionData = {
     ...data,
-    // FIX: Provide default values for score and rating, as they are required by addPlan's signature
     score: 0,
     rating: 0,
   }
 
-  // Define the exact type expected by addPlan (Omit<Plan, 'id' | 'createdAt' | 'updatedAt'>)
   type FinalPlanSubmit = Omit<Plan, 'id' | 'createdAt' | 'updatedAt'>;
 
 
   try {
     if (isEditing.value && route.params.id) {
-      // UPDATE: Pass Partial<Plan>
-      await updatePlan(route.params.id as string, submissionData as Partial<Plan>) 
+      await updatePlan(route.params.id as string, submissionData as Partial<Plan>)
     } else {
-      // ADD: Pass the exact FinalPlanSubmit type
-      await addPlan(submissionData as FinalPlanSubmit) 
+      await addPlan(submissionData as FinalPlanSubmit)
     }
-    
+
     router.push('/app/plans')
 
   } catch (error) {
@@ -286,50 +272,50 @@ const handleSubmit = async () => {
 /* Estilos CSS (Sin cambios) */
 
 .mx-auto {
-  max-width: 760px; 
+  max-width: 760px;
   margin: 0 auto;
-  padding: 32px 16px;
+  padding: 20px 12px;
 }
 @media (min-width: 768px) {
   .mx-auto {
-    padding: 32px 24px;
+    padding: 24px 18px;
   }
 }
 
 .page-header {
-  margin-bottom: 32px;
-  text-align: center; 
+  margin-bottom: 20px;
+  text-align: center;
   display:block;
 }
 
 .title {
   font-size: 1.875rem;
   font-weight: 700;
-  color: #0f172a; 
+  color: #0f172a;
   margin: 0;
 }
 
 .form-container {
   display: flex;
   flex-direction: column;
-  gap: 24px;
+  gap: 18px;
   border-radius: 0.5rem;
   border: 1px solid #eef2f6;
-  background: #fff; 
-  padding: 24px;
+  background: #fff;
+  padding: 18px;
   box-shadow: 0 1px 2px rgba(2, 6, 23, 0.04);
 }
 
 .form-container.large-gap {
-    gap: 40px; 
+    gap: 24px;
 }
 
 .section-title {
     font-size: 1.25rem;
     font-weight: 600;
-    color: #0284c7; 
+    color: #0284c7;
     border-bottom: 1px solid #eef2f6;
-    padding-bottom: 8px;
+  padding-bottom: 6px;
     margin: 0;
 }
 
@@ -342,12 +328,13 @@ const handleSubmit = async () => {
   display: block;
   font-size: 0.875rem;
   font-weight: 500;
-  color: #333; 
-  margin-bottom: 8px;
+  color: #333;
+  margin-bottom: 6px;
+  padding-left: 12px;
 }
 
 .required {
-    color: #ef4444; 
+    color: #ef4444;
     font-weight: 600;
     margin-left: 2px;
 }
@@ -359,8 +346,8 @@ const handleSubmit = async () => {
   border-radius: 0.5rem;
   border: 1px solid #e6e9ee;
   padding: 8px 12px;
-  color: #0f172a; 
-  background: #ffffff; 
+  color: #0f172a;
+  background: #ffffff;
   outline: none;
   transition: border-color 0.15s, box-shadow 0.15s;
   font-size: 0.875rem;
@@ -384,19 +371,19 @@ const handleSubmit = async () => {
 }
 
 .exercises-list.stack {
-    gap: 1.5rem; 
+    gap: 1.5rem;
 }
 
 .exercise-item {
-    padding: 18px;
-    border: 1px solid #bfdbfe; 
+  padding: 16px;
+    border: 1px solid #bfdbfe;
     box-shadow: 0 1px 4px rgba(37, 99, 235, 0.05);
-    position: relative; 
+    position: relative;
 }
 
 .exercise-header {
     display: flex;
-    justify-content: flex-start; 
+    justify-content: flex-start;
     align-items: center;
     margin-bottom: 1rem;
 }
@@ -411,21 +398,21 @@ const handleSubmit = async () => {
 .row-group {
     display: grid;
     grid-template-columns: repeat(3, 1fr);
-    gap: 16px;
-    margin-top: 1rem;
+  gap: 12px;
+  margin-top: 0.75rem;
 }
 
 .btn-remove-icon {
     position: absolute;
-    top: 10px; 
-    right: 10px; 
+    top: 10px;
+    right: 10px;
     width: 28px;
     height: 28px;
     padding: 0;
-    background: #fecaca; 
-    color: #b91c1c; 
+    background: #fecaca;
+    color: #b91c1c;
     border: none;
-    border-radius: 50%; 
+    border-radius: 50%;
     display: flex;
     align-items: center;
     justify-content: center;
@@ -457,7 +444,7 @@ const handleSubmit = async () => {
 .form-actions {
   display: flex;
   gap: 12px;
-  padding-top: 16px;
+  padding-top: 12px;
   border-top: 1px solid #eef2f6;
 }
 

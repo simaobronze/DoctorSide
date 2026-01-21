@@ -1,23 +1,7 @@
 <template>
   <MainLayout>
     <div class="mx-auto">
-      <!-- Page Header -->
       <div class="page-header">
-        <router-link
-          to="/patients"
-          class="back-link"
-        >
-          <svg class="back-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path
-              stroke-linecap="round"
-              stroke-linejoin="round"
-              stroke-width="2"
-              d="M15 19l-7-7 7-7"
-            />
-          </svg>
-          Back to Patients
-        </router-link>
-
         <h1 class="title">
           {{ isEditing ? 'Edit Patient' : 'Add New Patient' }}
         </h1>
@@ -30,7 +14,7 @@
       >
         <!-- Name -->
         <div class="form-group">
-          <label class="form-label">Name *</label>
+          <label class="form-label">Name <span class="required">*</span></label>
           <input
             v-model="formData.name"
             type="text"
@@ -42,7 +26,7 @@
 
         <!-- Email -->
         <div class="form-group">
-          <label class="form-label">Email *</label>
+          <label class="form-label">Email <span class="required">*</span></label>
           <input
             v-model="formData.email"
             type="email"
@@ -76,7 +60,7 @@
 
         <!-- SNS ID -->
         <div class="form-group">
-          <label class="form-label">SNS ID *</label>
+          <label class="form-label">SNS ID <span class="required">*</span></label>
           <input
             v-model="formData.snsId"
             type="text"
@@ -88,7 +72,7 @@
 
         <!-- Doctor ID -->
         <div class="form-group">
-          <label class="form-label">Doctor ID *</label>
+          <label class="form-label">Doctor ID <span class="required">*</span></label>
           <input
             v-model="formData.doctorId"
             type="text"
@@ -100,27 +84,19 @@
 
         <!-- Photo URL -->
         <div class="form-group">
-          <label class="form-label">Photo URL</label>
           <input
             v-model="formData.photo"
             type="text"
             class="form-input"
-            placeholder="Enter photo URL"
+            placeholder="Photo URL (optional)"
           />
-          <div v-if="formData.photo" class="photo-preview">
-            <img
-              :src="formData.photo"
-              :alt="formData.name || 'Patient photo'"
-              class="photo-image"
-            />
-          </div>
         </div>
 
         <!-- Form Actions -->
         <div class="form-actions">
           <button
             type="button"
-            @click="router.push('/patients')"
+            @click="router.push('/app/patients')"
             class="btn btn-cancel"
           >
             Cancel
@@ -178,7 +154,7 @@ const handleSubmit = async () => {
     await addPatient(patientData)
   }
 
-  router.push('/patients')
+  router.push('/app/patients')
 }
 </script>
 
@@ -186,42 +162,24 @@ const handleSubmit = async () => {
 .mx-auto {
   max-width: 560px;
   margin: 0 auto;
-  padding: 32px 16px;
+  padding: 20px 12px;
 }
 @media (min-width: 768px) {
   .mx-auto {
-    padding: 32px 24px;
+    padding: 24px 18px;
   }
 }
 @media (min-width: 1024px) {
   .mx-auto {
-    padding: 32px 32px;
+    padding: 24px 20px;
   }
 }
 
 /* Page Header */
 .page-header {
-  margin-bottom: 32px;
-}
-
-.back-link {
-  color: #2563eb;
-  font-weight: 500;
-  font-size: 0.875rem;
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  margin-bottom: 16px;
-  text-decoration: none;
-}
-
-.back-link:hover {
-  color: #1e40af;
-}
-
-.back-icon {
-  width: 12px;
-  height: 12px;
+  margin-bottom: 20px;
+  text-align: center;
+  display: block;
 }
 
 .title {
@@ -229,17 +187,18 @@ const handleSubmit = async () => {
   font-weight: 700;
   color: #0f172a;
   margin: 0;
+  text-align: center;
 }
 
 /* Form */
 .form-container {
   display: flex;
   flex-direction: column;
-  gap: 24px;
+  gap: 16px;
   border-radius: 0.5rem;
   border: 1px solid #eef2f6;
   background: #fff;
-  padding: 24px;
+  padding: 18px;
   box-shadow: 0 1px 2px rgba(2, 6, 23, 0.04);
 }
 
@@ -253,7 +212,14 @@ const handleSubmit = async () => {
   font-size: 0.875rem;
   font-weight: 500;
   color: #333;
-  margin-bottom: 8px;
+  margin-bottom: 6px;
+  padding-left: 12px;
+}
+
+.required {
+  color: #ef4444;
+  font-weight: 600;
+  margin-left: 2px;
 }
 
 .form-input,
@@ -264,6 +230,7 @@ const handleSubmit = async () => {
   border: 1px solid #e6e9ee;
   padding: 8px 12px;
   color: #0f172a;
+  background: #ffffff;
   outline: none;
   transition: border-color 0.15s, box-shadow 0.15s;
   font-size: 0.875rem;
@@ -298,7 +265,7 @@ const handleSubmit = async () => {
 .form-actions {
   display: flex;
   gap: 12px;
-  padding-top: 16px;
+  padding-top: 12px;
   border-top: 1px solid #eef2f6;
 }
 

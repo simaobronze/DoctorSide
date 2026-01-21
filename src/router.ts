@@ -46,42 +46,68 @@ const routes = [
     },
   ],
 },
-  // Formularios siguen como rutas de nivel superior (si quieres también podrían ser hijos)
   {
-    path: '/plans/new',
+    path: '/app/plans/new',
     name: 'NewPlan',
     component: PlanForm,
     meta: { requiresAuth: true },
   },
   {
-    path: '/plans/:id/edit',
+    path: '/app/plans/:id/edit',
     name: 'EditPlan',
     component: PlanForm,
     meta: { requiresAuth: true },
   },
+  // Legacy paths redirect to new /app versions
   {
-    path: '/patients/new',
+    path: '/plans/new',
+    redirect: '/app/plans/new',
+  },
+  {
+    path: '/plans/:id/edit',
+    redirect: (to) => `/app/plans/${to.params.id}/edit`,
+  },
+  {
+    path: '/app/patients/new',
     name: 'NewPatient',
     component: PatientForm,
     meta: { requiresAuth: true },
   },
   {
-    path: '/patients/:id/edit',
+    path: '/app/patients/:id/edit',
     name: 'EditPatient',
     component: PatientForm,
     meta: { requiresAuth: true },
   },
+  // Legacy paths redirect to new /app versions
   {
-    path: '/exercises/new',
+    path: '/patients/new',
+    redirect: '/app/patients/new',
+  },
+  {
+    path: '/patients/:id/edit',
+    redirect: (to) => `/app/patients/${to.params.id}/edit`,
+  },
+  {
+    path: '/app/exercises/new',
     name: 'NewExercise',
     component: ExerciseForm,
     meta: { requiresAuth: true },
   },
   {
-    path: '/exercises/:id/edit',
+    path: '/app/exercises/:id/edit',
     name: 'EditExercise',
     component: ExerciseForm,
     meta: { requiresAuth: true },
+  },
+  // Legacy paths redirect to new /app versions
+  {
+    path: '/exercises/new',
+    redirect: '/app/exercises/new',
+  },
+  {
+    path: '/exercises/:id/edit',
+    redirect: (to) => `/app/exercises/${to.params.id}/edit`,
   },
 ]
 
@@ -99,7 +125,7 @@ router.beforeEach(async (to, from, next) => {
     if (!isAuthenticated.value) {
       return next({ name: 'Login' })
     }
-    
+
     // Check if data is already loaded to prevent overwriting local changes
     // Only call initializeData if the plans list is empty (first load)
     if (getPlans().length === 0) {

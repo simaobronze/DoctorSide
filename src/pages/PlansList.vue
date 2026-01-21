@@ -3,8 +3,7 @@ import { ref, computed } from 'vue'
 import { useRouter } from 'vue-router'
 import MainLayout from '@/layouts/MainLayout.vue'
 import { useAppData } from '../composables/useAppData'
-// IMPORTANTE: Importamos los tipos necesarios para definir las funciones
-import type { Plan, PlanExercise, Exercise } from '../types' 
+import type { Plan, PlanExercise, Exercise } from '../types'
 
 // --- Initialization and useAppData data ---
 const router = useRouter()
@@ -18,7 +17,7 @@ const searchTerm = ref('')
 const sortOption = ref('planTitle')
 
 const goToNewPlanForm = () => {
-  router.push('/plans/new')
+  router.push('/app/plans/new')
 }
 
 // Icons (assuming they are available globally or imported)
@@ -85,14 +84,14 @@ const getDifficultyClass = (difficulty: string | undefined) => { // Added type
 }
 
 // FIX: Parameter 'plan' implicitly has an 'any' type.
-const getPatientsSummary = (plan: Plan) => { 
+const getPatientsSummary = (plan: Plan) => {
   const patient = plan.patient
   if (!patient) {
     // Fallback: This should ideally not happen if data loading is correct
     const patientData = getPatients().find(p => p.id === plan.patientId)
     return patientData ? patientData.name : 'Patient Not Found'
   }
-  
+
   // NOTE: Assuming single patient per plan based on your Plan type definition.
   return patient.name
 }
@@ -112,20 +111,20 @@ const getExercisesSummary = (plan: Plan) => {
      */
     const name = item.exercise?.name || library.find(ex => ex.id === item.exerciseId)?.name;
     return name || 'Unknown Exercise';
-  }) 
+  })
 
   const summary = exerciseNames.slice(0, 3).join(', ')
   return exerciseNames.length > 3 ? `${summary}, ...` : summary
 }
 // Action Functions
 // FIX: Parameter 'planId' implicitly has an 'any' type.
-const editPlan = (planId: string) => { 
+const editPlan = (planId: string) => {
   console.log(`Navigating to edit plan with ID: ${planId}`)
   // Redirect to the edit plan page using the dynamic route
-  router.push(`/plans/${planId}/edit`)
+  router.push(`/app/plans/${planId}/edit`)
 }
 
-// CORRECTION: Removed the explicit type annotation from the inline JS version, 
+// CORRECTION: Removed the explicit type annotation from the inline JS version,
 // but added 'id: string' type now that we are using lang="ts".
 const deletePlanConfirm = async (id: string) => {
   if (confirm('Are you sure you want to delete this plan? This action cannot be undone.')) {
@@ -186,7 +185,7 @@ const deletePlanConfirm = async (id: string) => {
             <div class="exercise-title-row">
               <div class="exercise-avatar" v-html="ICON_PLAN"></div>
               <div class="exercise-text-block">
-                <router-link :to="`/plans/${plan.id}/edit`" class="exercise-title-link">
+                <router-link :to="`/app/plans/${plan.id}/edit`" class="exercise-title-link">
                   <h2 class="exercise-title">{{ plan.title }}</h2>
                 </router-link>
 
@@ -370,6 +369,7 @@ const deletePlanConfirm = async (id: string) => {
   text-transform: uppercase;
   letter-spacing: 0.06em;
   color: var(--text-muted);
+  padding-left: 12px;
 }
 
 
@@ -417,7 +417,7 @@ const deletePlanConfirm = async (id: string) => {
   border: none;
   cursor: pointer;
   box-shadow: 0 12px 30px rgba(2, 132, 199, 0.35);
-  transition: background 0.15s ease, transform 0.12s ease, box-shadow 0.15s ease;
+  transition: background 0.15s ease, box-shadow 0.15s ease;
 }
 
 
@@ -429,7 +429,6 @@ const deletePlanConfirm = async (id: string) => {
 
 .btn-primary:hover {
   background: #026199;
-  transform: translateY(-1px);
   box-shadow: 0 16px 36px rgba(2, 132, 199, 0.45);
 }
 
@@ -481,7 +480,6 @@ const deletePlanConfirm = async (id: string) => {
 
 
 .exercise-card:hover {
-  transform: translateY(-2px);
   border-color: rgba(2, 132, 199, 0.65);
   box-shadow: 0 16px 36px rgba(15, 23, 42, 0.14);
 }
@@ -605,7 +603,7 @@ const deletePlanConfirm = async (id: string) => {
   color: #6b7280;
   cursor: pointer;
   text-decoration: none;
-  transition: background-color 0.15s ease, color 0.15s ease, transform 0.12s ease;
+  transition: background-color 0.15s ease, color 0.15s ease;
 }
 
 
@@ -615,9 +613,7 @@ const deletePlanConfirm = async (id: string) => {
 }
 
 
-.icon-btn:hover {
-  transform: translateY(-1px);
-}
+.icon-btn:hover {}
 
 
 .icon-btn-edit:hover {

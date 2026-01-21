@@ -54,30 +54,12 @@
 <script setup lang="ts">
 import { ref } from 'vue'
 import ProfileModal from '../components/ProfileModal.vue'
-import { onMounted, onUnmounted } from "vue";
 
-let handleScroll: any;
-
-onMounted(() => {
-  const header = document.querySelector(".layout-header");
-
-  handleScroll = () => {
-    if (window.scrollY > 10) header?.classList.add("scrolled");
-    else header?.classList.remove("scrolled");
-  };
-
-  window.addEventListener("scroll", handleScroll);
-});
-
-onUnmounted(() => {
-  window.removeEventListener("scroll", handleScroll);
-});
 const showProfileModal = ref(false)
 const currentYear = new Date().getFullYear()
 </script>
 
 <style>
-/* ===== VARIABLES DE COLOR ===== */
 :root {
   --blue-dark: #0a3d62;
   --blue: #1e90ff;
@@ -89,7 +71,6 @@ const currentYear = new Date().getFullYear()
   --text-dark: #0a0a0a;
 }
 
-/* ===== RESET ===== */
 * {
   margin: 0;
   padding: 0;
@@ -102,7 +83,6 @@ body {
   color: var(--text-dark);
 }
 
-/* ===== LAYOUT ROOT ===== */
 .layout-root {
   display: flex;
   flex-direction: column;
@@ -110,7 +90,6 @@ body {
   width: 100%;
 }
 
-/* ===== HEADER STICKY ===== */
 .layout-header {
   position: sticky;
   top: 0;
@@ -124,19 +103,12 @@ body {
   transition: background 0.3s ease, padding 0.3s ease;
 }
 
-/* Encoge suavemente al hacer scroll */
-.layout-header.scrolled {
-  padding: 0.6rem 2rem;
-  background: #063253;
-}
-
 .layout-header-inner {
   display: flex;
   justify-content: space-between;
   align-items: center;
 }
 
-/* ===== PROFILE BUTTON (icono con círculo) ===== */
 .profile-button {
   background: var(--blue-hover);
   border: 2px solid var(--text-light);
@@ -163,18 +135,16 @@ body {
   stroke: var(--text-light);
 }
 
-/* ===== NAV - centrado y ocupando toda la fila ===== */
 .layout-nav {
   margin-top: 1rem;
 
   display: flex;
-  justify-content: center;       /* CENTRA el menú */
+  justify-content: center;
   gap: 4rem;
 
   width: 100%;
 }
 
-/* ENLACES DEL MENÚ */
 .nav-link {
   color: var(--blue-light);
   text-decoration: none;
@@ -184,12 +154,11 @@ body {
   padding-bottom: 5px;
   border-bottom: 3px solid transparent;
 
-  transition: border-color 0.25s ease, color 0.25s ease, transform 0.25s ease;
+  transition: border-color 0.25s ease, color 0.25s ease;
 }
 
 .nav-link:hover {
   color: var(--text-light);
-  transform: translateY(-2px);
 }
 
 .nav-link-active {
@@ -197,7 +166,6 @@ body {
   border-color: var(--text-light);
 }
 
-/* ===== MAIN ===== */
 .layout-main {
   flex: 1;
   width: 100%;
@@ -209,15 +177,12 @@ body {
 @keyframes fadeIn {
   from {
     opacity: 0;
-    transform: translateY(15px);
   }
   to {
     opacity: 1;
-    transform: translateY(0);
   }
 }
 
-/* ===== FOOTER ===== */
 .layout-footer {
   background: var(--blue-dark);
   color: var(--text-light);
@@ -225,7 +190,7 @@ body {
   padding: 1rem;
   margin-top: auto;
 }
-/* Scrollbar global en claro */
+
 html, body {
   scrollbar-width: thin;
   scrollbar-color: #9ca3af #e5e7eb;
