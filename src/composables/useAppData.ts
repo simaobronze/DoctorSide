@@ -1,7 +1,7 @@
 import { ref } from 'vue'
 import { strapiService } from '../api/strapiService'
+import type { Doctor, Exercise, Patient, Plan } from '../types'
 import { useAuth } from './useAuth'
-import type { Plan, Patient, Exercise, Doctor } from '../types'
 
 // Reactive references - initialized from Strapi service
 const doctor = ref<Doctor | null>(null)
@@ -16,7 +16,6 @@ export async function initializeData() {
     const currentDoctor = getCurrentDoctor()
 
     if (!currentDoctor) {
-      console.log('No doctor logged in')
       doctor.value = null
       patients.value = []
       plans.value = []
@@ -25,20 +24,35 @@ export async function initializeData() {
     }
 
     doctor.value = currentDoctor
-    const allPatients = await strapiService.getPatients()
-    const allExercises = await strapiService.getExercises()
-    const allPlans = await strapiService.getPlans()
+    patients.value = await strapiService.getAllPatientsByDoctor(currentDoctor)
 
-    // Filter data by current doctor
-    patients.value = allPatients.filter((p) => p.doctorId === currentDoctor.id)
-    exercises.value = allExercises // Exercises are global (doctorId = '0')
-    plans.value = allPlans.filter((p) => p.doctorId === currentDoctor.id)
+    // 2. Plans directly associated with the doctor
+    const doctorPlans = await strapiService.getAllPlansByDoctor(currentDoctor)
+    // 3. Plans associated with the patients of this doctor
+    const patientPlans = await strapiService.getAllPlansByDoctorPatient(currentDoctor)
 
-    console.log(`Loaded data for ${currentDoctor.name}:`, {
-      patients: patients.value.length,
-      plans: plans.value.length,
-      exercises: exercises.value.length,
+    // Combine plans, avoiding duplicates by id
+    const combinedPlansMap = new Map<string, Plan>()
+    ;[...doctorPlans, ...patientPlans].forEach((plan) => {
+      if (!combinedPlansMap.has(plan.id)) {
+        combinedPlansMap.set(plan.id, plan)
+      }
     })
+    plans.value = Array.from(combinedPlansMap.values())
+
+    // For each plan, get plan exercises details and attach to plan
+    for (const plan of plans.value) {
+      for (const planExercise of plan.plan_exerciseId) {
+        const exercisesForPlanExercise = await strapiService.getExerciseByPlanExercise(planExercise)
+        const exerciseToAdd = exercisesForPlanExercise[0]
+        if (exerciseToAdd && !exercises.value.some((e) => e.id === exerciseToAdd.id)) {
+          exercises.value.push(exerciseToAdd)
+        }
+        planExercise.exercise = exercisesForPlanExercise[0]
+      }
+
+      console.log('Loaded plan:', plan)
+    }
   } catch (error) {
     console.error('Error initializing data:', error)
   }
@@ -53,8 +67,9 @@ export function useAppData() {
   }
 
   // Patients
+  // Return all patients loaded in initializeData (already filtered by doctor)
   const getPatients = () => patients.value
-  const getPatient = (id: string) => patients.value.find((p) => p.id === id)
+  const getPatient = (id: string) => patients.value.find((p) => p.documentId === id)
   const addPatient = async (patient: Omit<Patient, 'id'>) => {
     const newPatient = await strapiService.addPatient(patient)
     patients.value.push(newPatient)
@@ -71,10 +86,14 @@ export function useAppData() {
     await strapiService.deletePatient(id)
     patients.value = patients.value.filter((p) => p.id !== id)
   }
+  const selectedPatient = ref<Patient | null>(null)
+  const setSelectedPatient = (patient: Patient | null) => {
+    selectedPatient.value = patient
+  }
 
   // Exercises
   const getExercises = () => exercises.value
-  const getExercise = (id: string) => exercises.value.find((e) => e.id === id)
+  const getExercise = (id: string) => exercises.value.find((e) => e.documentId === id)
   const addExercise = async (exercise: Omit<Exercise, 'id'>) => {
     const newExercise = await strapiService.addExercise(exercise)
     exercises.value.push(newExercise)
@@ -91,10 +110,20 @@ export function useAppData() {
     await strapiService.deleteExercise(id)
     exercises.value = exercises.value.filter((e) => e.id !== id)
   }
+  const selectedExercise = ref<Exercise | null>(null)
+  const setSelectedExercise = (exercise: Exercise | null) => {
+    selectedExercise.value = exercise
+  }
 
   // Plans
   const getPlans = () => plans.value
-  const getPlan = (id: string) => plans.value.find((p) => p.id === id)
+  const getPlan = async (id: string) => {
+    const plan = plans.value.find((p) => p.documentId === id)
+    if (plan) return plan
+    // Try to fetch by document id if not found locally
+    const fetchedPlan = await strapiService.getPlanByDocumentId(id)
+    return fetchedPlan
+  }
   const addPlan = async (plan: Omit<Plan, 'id' | 'createdAt' | 'updatedAt'>) => {
     const newPlan = await strapiService.addPlan(plan)
     plans.value.push(newPlan)
@@ -111,6 +140,10 @@ export function useAppData() {
     await strapiService.deletePlan(id)
     plans.value = plans.value.filter((p) => p.id !== id)
   }
+  const selectedPlan = ref<Plan | null>(null)
+  const setSelectedPlan = (plan: Plan | null) => {
+    selectedPlan.value = plan
+  }
 
   return {
     // Doctor
@@ -122,17 +155,23 @@ export function useAppData() {
     addPatient,
     updatePatient,
     deletePatient,
+    selectedPatient,
+    setSelectedPatient,
     // Exercises
     getExercises,
     getExercise,
     addExercise,
     updateExercise,
     deleteExercise,
+    selectedExercise,
+    setSelectedExercise,
     // Plans
     getPlans,
     getPlan,
     addPlan,
     updatePlan,
     deletePlan,
+    selectedPlan,
+    setSelectedPlan,
   }
 }

@@ -4,16 +4,13 @@
       <!-- Header -->
       <div class="modal-header">
         <h2>Doctor Profile</h2>
-        <button class="close-button" @click="emit('close')">
-          ✕
-        </button>
+        <button class="close-button" @click="emit('close')">✕</button>
       </div>
 
       <!-- Content -->
       <div class="modal-body">
         <!-- Photo -->
         <div class="photo-wrapper">
-          <!-- USAMOS photoSrc EN VEZ DE formData.photo || defaultPhoto -->
           <img :src="photoSrc" alt="Profile" class="photo" />
         </div>
 
@@ -54,37 +51,33 @@
         </div>
 
         <!-- Photo URL -->
+        <!--
         <div class="field">
           <label>Photo URL</label>
-          <input v-model="formData.photo" type="text" />
+          <input v-model="photoSrc" type="text" />
         </div>
+        -->
       </div>
 
       <!-- Footer -->
       <div class="modal-footer">
         <div class="footer-buttons">
-          <button class="btn-secondary" @click="emit('close')">
-            Cancel
-          </button>
-          <button class="btn-primary" @click="handleSave">
-            Save
-          </button>
+          <button class="btn-secondary" @click="emit('close')">Cancel</button>
+          <button class="btn-primary" @click="handleSave">Save</button>
         </div>
-        <button class="btn-logout" @click="handleLogout">
-          Logout
-        </button>
+        <button class="btn-logout" @click="handleLogout">Logout</button>
       </div>
     </div>
   </div>
 </template>
 
 <script setup lang="ts">
-import { ref, computed, onMounted, onUnmounted } from 'vue'
+import { computed, onMounted, onUnmounted, ref } from 'vue'
 import { useRouter } from 'vue-router'
+import personIcon from '../assets/personIcon.png'
 import { useAppData } from '../composables/useAppData'
 import { useAuth } from '../composables/useAuth'
 import type { Doctor } from '../types'
-import personIcon from '../assets/personIcon.png'
 
 const emit = defineEmits<{
   close: []
@@ -97,25 +90,27 @@ const { logout } = useAuth()
 const currentDoctor = getDoctor()
 const defaultPhoto = personIcon
 
-const formData = ref<Doctor>(
-  currentDoctor || {
-    id: '',
-    name: '',
-    email: '',
-    phone: '',
-    address: '',
-    photo: '',
-    specialization: '',
-    age: 0,
-  },
-)
+const formData = ref<Doctor>({ ...currentDoctor } as Doctor)
 
+const strapi_url = import.meta.env.VITE_STRAPI_URL as string
 
-const photoSrc = computed(() =>
-  formData.value.photo && formData.value.photo.trim() !== ''
-    ? formData.value.photo
-    : defaultPhoto,
-)
+const photoSrc = computed(() => {
+  const photo = formData.value.photo
+  if (photo) {
+    if (
+      typeof photo === 'object' &&
+      'url' in photo &&
+      typeof photo.url === 'string' &&
+      photo.url.trim() !== ''
+    ) {
+      return `${strapi_url}${photo.url}`
+    }
+    if (typeof photo === 'string' && photo.trim() !== '') {
+      return `${strapi_url}${photo}`
+    }
+  }
+  return defaultPhoto
+})
 
 const handleSave = async () => {
   await updateDoctor(formData.value)
@@ -129,7 +124,7 @@ const handleLogout = () => {
   }
 }
 
-// BLOQUEAR SCROLL DEL FONDO CUANDO EL MODAL ESTÁ ABIERTO
+// BLOCK BACKGROUND SCROLL WHEN MODAL IS OPEN
 onMounted(() => {
   document.body.style.overflow = 'hidden'
 })
@@ -292,7 +287,9 @@ onUnmounted(() => {
   color: #111827;
 
   -webkit-text-fill-color: #111827;
-  transition: background-color 0.2s, color 0.2s;
+  transition:
+    background-color 0.2s,
+    color 0.2s;
 }
 
 /* Scrollbar claro dentro del modal */
@@ -315,5 +312,4 @@ onUnmounted(() => {
   background-color: #9ca3af;
   border-radius: 4px;
 }
-
 </style>

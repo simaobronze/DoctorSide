@@ -33,7 +33,7 @@
         </div>
 
         <div class="filters-group filters-group-button">
-          <router-link to="/exercises/new" class="btn-primary">
+          <router-link to="/app/exercises/new" class="btn-primary">
             <svg class="btn-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path
                 stroke-linecap="round"
@@ -62,11 +62,7 @@
           </p>
         </div>
 
-        <div
-          v-for="exercise in filteredExercises"
-          :key="exercise.id"
-          class="exercise-card"
-        >
+        <div v-for="exercise in filteredExercises" :key="exercise.id" class="exercise-card">
           <div class="exercise-main">
             <div class="exercise-title-row">
               <div class="exercise-avatar">
@@ -86,14 +82,14 @@
               </div>
 
               <div class="exercise-text-block">
-                <router-link :to="`/exercises/${exercise.id}/edit`" class="exercise-title-link">
+                <router-link
+                  :to="`/app/exercises/${exercise.documentId}/edit`"
+                  class="exercise-title-link"
+                >
                   <h3 class="exercise-title">{{ exercise.name }}</h3>
                 </router-link>
 
-                <div
-                  v-if="(exercise.jsonData as any)?.difficulty"
-                  class="exercise-meta-row"
-                >
+                <div v-if="(exercise.jsonData as any)?.difficulty" class="exercise-meta-row">
                   <span class="exercise-level-label">Level:</span>
                   <span
                     class="exercise-level-badge"
@@ -112,18 +108,24 @@
 
           <div class="exercise-actions">
             <router-link
-              :to="`/exercises/${exercise.id}/edit`"
+              :to="`/app/exercises/${exercise.documentId}/edit`"
               class="icon-btn icon-btn-edit"
               title="Edit exercise"
+              @click.native="saveSelectedExercise(exercise)"
             >
-              <svg class="icon-btn-svg" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path
-                  stroke-linecap="round"
-                  stroke-linejoin="round"
-                  stroke-width="2"
-                  d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414
-                    a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"
-                />
+              <svg
+                class="icon-btn-svg"
+                xmlns="http://www.w3.org/2000/svg"
+                width="24"
+                height="24"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              >
+                <path d="M17 3a2.828 2.828 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5L17 3z"></path>
               </svg>
             </router-link>
 
@@ -146,16 +148,16 @@
         </div>
       </div>
     </div>
-    </main-layout>
+  </main-layout>
 </template>
 
 <script setup lang="ts">
-import { ref, computed } from 'vue'
+import { computed, ref } from 'vue'
 import { useAppData } from '../composables/useAppData'
 import MainLayout from '../layouts/MainLayout.vue'
-import type { Exercise } from '../types' 
+import type { Exercise } from '../types'
 
-const { getExercises, deleteExercise } = useAppData()
+const { getExercises, deleteExercise, setSelectedExercise } = useAppData()
 const searchQuery = ref('')
 const sortBy = ref<'name' | 'difficulty-asc' | 'difficulty-desc'>('name')
 
@@ -168,14 +170,13 @@ const difficultyOrder: Record<string, number> = {
 }
 
 const getDifficultyValue = (exercise: Exercise): number => {
-    const difficultyKey = String((exercise.jsonData as any)?.difficulty || '').toLowerCase();
-    return difficultyOrder[difficultyKey] || 99; 
+  const difficultyKey = String((exercise.jsonData as any)?.difficulty || '').toLowerCase()
+  return difficultyOrder[difficultyKey] || 99
 }
-
 
 const filteredExercises = computed(() => {
   let filtered = exercises.value.filter((exercise) =>
-    exercise.name.toLowerCase().includes(searchQuery.value.toLowerCase())
+    exercise.name.toLowerCase().includes(searchQuery.value.toLowerCase()),
   )
 
   switch (sortBy.value) {
@@ -198,6 +199,15 @@ const deleteExerciseConfirm = (id: string) => {
     deleteExercise(id)
   }
 }
+
+function saveSelectedExercise(exercise: any) {
+  const exerciseFound = exercises.value.find((e) => e.documentId === exercise.documentId)
+  if (exerciseFound) {
+    setSelectedExercise(exerciseFound)
+    console.log('Selected exercise set for editing:', exerciseFound)
+    localStorage.setItem('selectedExercise', JSON.stringify(exerciseFound))
+  }
+}
 </script>
 
 <style>
@@ -213,7 +223,12 @@ const deleteExerciseConfirm = (id: string) => {
 /* Fondo general */
 :global(body) {
   margin: 0;
-  font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  font-family:
+    system-ui,
+    -apple-system,
+    BlinkMacSystemFont,
+    'Segoe UI',
+    sans-serif;
   background: var(--bg-page);
   color: var(--text-main);
 }
@@ -222,7 +237,6 @@ const deleteExerciseConfirm = (id: string) => {
 .page-wrapper {
   max-width: 1120px;
   margin: 0 auto;
-  padding: 32px 16px;
 }
 
 /* Header */
@@ -324,7 +338,10 @@ const deleteExerciseConfirm = (id: string) => {
   background: #f9fafb;
   color: var(--text-main);
   outline: none;
-  transition: border-color 0.15s ease, box-shadow 0.15s ease, background-color 0.15s ease;
+  transition:
+    border-color 0.15s ease,
+    box-shadow 0.15s ease,
+    background-color 0.15s ease;
 }
 
 .field-input::placeholder {
@@ -354,7 +371,9 @@ const deleteExerciseConfirm = (id: string) => {
   border: none;
   cursor: pointer;
   box-shadow: 0 12px 30px rgba(2, 132, 199, 0.35);
-  transition: background 0.15s ease, transform 0.12s ease, box-shadow 0.15s ease;
+  transition:
+    background 0.15s ease,
+    box-shadow 0.15s ease;
 }
 
 .btn-primary .btn-icon {
@@ -364,7 +383,6 @@ const deleteExerciseConfirm = (id: string) => {
 
 .btn-primary:hover {
   background: #026199;
-  transform: translateY(-1px);
   box-shadow: 0 16px 36px rgba(2, 132, 199, 0.45);
 }
 
@@ -406,11 +424,12 @@ const deleteExerciseConfirm = (id: string) => {
   background: #ffffff;
   border: 1px solid var(--border-soft);
   box-shadow: 0 10px 26px rgba(15, 23, 42, 0.06);
-  transition: transform 0.15s ease, box-shadow 0.15s ease, border-color 0.15s ease;
+  transition:
+    box-shadow 0.15s ease,
+    border-color 0.15s ease;
 }
 
 .exercise-card:hover {
-  transform: translateY(-2px);
   border-color: rgba(2, 132, 199, 0.65);
   box-shadow: 0 16px 36px rgba(15, 23, 42, 0.14);
 }
@@ -478,16 +497,14 @@ const deleteExerciseConfirm = (id: string) => {
 }
 
 .exercise-title-link {
-  text-decoration: none; 
-  color: inherit; 
-  display: block; 
+  text-decoration: none;
+  color: inherit;
+  display: block;
 }
-
 
 .exercise-title-link:hover .exercise-title {
-    color: var(--primary); 
+  color: var(--primary);
 }
-
 
 .difficulty-hard {
   background: #fee2e2;
@@ -530,16 +547,14 @@ const deleteExerciseConfirm = (id: string) => {
   color: #6b7280;
   cursor: pointer;
   text-decoration: none;
-  transition: background-color 0.15s ease, color 0.15s ease, transform 0.12s ease;
+  transition:
+    background-color 0.15s ease,
+    color 0.15s ease;
 }
 
 .icon-btn-svg {
   width: 16px;
   height: 16px;
-}
-
-.icon-btn:hover {
-  transform: translateY(-1px);
 }
 
 .icon-btn-edit:hover {

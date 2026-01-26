@@ -1,14 +1,14 @@
 import { createRouter, createWebHistory } from 'vue-router'
-import { useAuth } from './composables/useAuth'
 import { initializeData, useAppData } from './composables/useAppData'
+import { useAuth } from './composables/useAuth'
 import Dashboard from './pages/Dashboard.vue'
-import LoginPage from './pages/LoginPage.vue'
-import PlansList from './pages/PlansList.vue'
-import PatientsList from './pages/PatientsList.vue'
-import ExercisesList from './pages/ExercisesList.vue'
-import PlanForm from './pages/PlanForm.vue'
-import PatientForm from './pages/PatientForm.vue'
 import ExerciseForm from './pages/ExerciseForm.vue'
+import ExercisesList from './pages/ExercisesList.vue'
+import LoginPage from './pages/LoginPage.vue'
+import PatientForm from './pages/PatientForm.vue'
+import PatientsList from './pages/PatientsList.vue'
+import PlanForm from './pages/PlanForm.vue'
+import PlansList from './pages/PlansList.vue'
 
 const routes = [
   {
@@ -26,62 +26,88 @@ const routes = [
     component: Dashboard,
     meta: { requiresAuth: true },
     children: [
-    {
-      path: 'plans',
-      name: 'PlansPage',
-      component: PlansList,
-      meta: { requiresAuth: true },
-    },
-    {
-      path: 'patients',
-      name: 'Patients',
-      component: PatientsList,
-      meta: { requiresAuth: true },
-    },
-    {
-      path: 'exercises',
-      name: 'Exercises',
-      component: ExercisesList,
-      meta: { requiresAuth: true },
-    },
-  ],
-},
-  // Formularios siguen como rutas de nivel superior (si quieres también podrían ser hijos)
+      {
+        path: 'plans',
+        name: 'PlansPage',
+        component: PlansList,
+        meta: { requiresAuth: true },
+      },
+      {
+        path: 'patients',
+        name: 'Patients',
+        component: PatientsList,
+        meta: { requiresAuth: true },
+      },
+      {
+        path: 'exercises',
+        name: 'Exercises',
+        component: ExercisesList,
+        meta: { requiresAuth: true },
+      },
+    ],
+  },
   {
-    path: '/plans/new',
+    path: '/app/plans/new',
     name: 'NewPlan',
     component: PlanForm,
     meta: { requiresAuth: true },
   },
   {
-    path: '/plans/:id/edit',
+    path: '/app/plans/:id/edit',
     name: 'EditPlan',
     component: PlanForm,
     meta: { requiresAuth: true },
   },
+  // Legacy paths redirect to new /app versions
   {
-    path: '/patients/new',
+    path: '/plans/new',
+    redirect: '/app/plans/new',
+  },
+  {
+    path: '/plans/:id/edit',
+    redirect: (to) => `/app/plans/${to.params.id}/edit`,
+  },
+  {
+    path: '/app/patients/new',
     name: 'NewPatient',
     component: PatientForm,
     meta: { requiresAuth: true },
   },
   {
-    path: '/patients/:id/edit',
+    path: '/app/patients/:id/edit',
     name: 'EditPatient',
     component: PatientForm,
     meta: { requiresAuth: true },
   },
+  // Legacy paths redirect to new /app versions
   {
-    path: '/exercises/new',
+    path: '/patients/new',
+    redirect: '/app/patients/new',
+  },
+  {
+    path: '/patients/:id/edit',
+    redirect: (to) => `/app/patients/${to.params.id}/edit`,
+  },
+  {
+    path: '/app/exercises/new',
     name: 'NewExercise',
     component: ExerciseForm,
     meta: { requiresAuth: true },
   },
   {
-    path: '/exercises/:id/edit',
+    path: '/app/exercises/:id/edit',
     name: 'EditExercise',
     component: ExerciseForm,
     meta: { requiresAuth: true },
+  },
+  // Legacy paths redirect to new /app versions
+  {
+    path: '/exercises/new',
+    redirect: '/app/exercises/new',
+  },
+  {
+    path: '/exercises/:id/edit',
+    redirect: (to) => `/app/exercises/${to.params.id}/edit`,
   },
 ]
 
@@ -92,14 +118,17 @@ const router = createRouter({
 
 // Route guard for authentication
 router.beforeEach(async (to, from, next) => {
-  const { isAuthenticated } = useAuth()
+  const { isAuthenticated, initializeAuth, getCurrentDoctor } = useAuth()
   const { getPlans } = useAppData()
+
+  // Always restore session from localStorage before any navigation
+  initializeAuth()
 
   if (to.meta.requiresAuth) {
     if (!isAuthenticated.value) {
       return next({ name: 'Login' })
     }
-    
+
     // Check if data is already loaded to prevent overwriting local changes
     // Only call initializeData if the plans list is empty (first load)
     if (getPlans().length === 0) {
@@ -107,14 +136,12 @@ router.beforeEach(async (to, from, next) => {
     }
   }
 
+  // If already authenticated and trying to access login, redirect to dashboard
   if (to.name === 'Login' && isAuthenticated.value) {
-    return next({ name: 'Dashboard' })
+    return next({ name: 'PlansPage' })
   }
 
   next()
 })
 
-
 export default router
-
-
